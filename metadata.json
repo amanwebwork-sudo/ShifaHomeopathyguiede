@@ -1,0 +1,6 @@
+{
+  "name": "Shifa Homeopathy Guide",
+  "description": "Dr. Samuel Hahnemann's complete Materia Medica Pura, bilingual English & Urdu Nastaliq repertory menus, potency guide, biochemic tissue salts, and AdMob support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

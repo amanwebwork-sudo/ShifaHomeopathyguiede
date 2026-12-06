@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Shifa Homeopathy Guide</string>
+    <string name="app_tagline">Materia Medica Pura &amp; Clinical Menus</string>
+    <!-- Official Google AdMob Test IDs (Replace with your live AdMob App & Ad Unit IDs before Play Store release) -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_banner_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="admob_interstitial_id" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="nav_home">Menu</string>
+    <string name="nav_remedies">Remedies</string>
+    <string name="nav_symptoms">Symptoms</string>
+    <string name="nav_potency">Potency</string>
+    <string name="menu_first_aid">First Aid Kit</string>
+    <string name="menu_tissue_salts">Tissue Salts</string>
+    <string name="menu_favorites">Saved Remedies</string>
+    <string name="menu_disclaimer">Dosage Rules &amp; Guide</string>
+    <string name="search_hint">Search remedy, symptom, or ailment…</string>
+    <string name="disclaimer_banner">Educational homeopathic reference only. Consult a qualified physician for serious or persistent conditions.</string>
+</resources>
