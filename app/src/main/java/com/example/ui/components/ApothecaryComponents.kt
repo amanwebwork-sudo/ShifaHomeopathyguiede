@@ -36,7 +36,10 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.rounded.ZoomOut
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -51,6 +54,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -72,10 +76,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.AppLanguage
+import com.example.data.model.ClassicalSource
 import com.example.data.model.HomeopathyRemedy
 import com.example.ui.navigation.Routes
 import com.example.ui.theme.AppThemePalette
+import com.example.ui.theme.LocalReadingZoomScale
 import com.example.ui.theme.NotoNastaliqUrduFamily
+import kotlin.math.roundToInt
 
 fun localizedText(
     language: AppLanguage,
@@ -183,10 +190,15 @@ fun ShifaDrawerContent(
     currentRoute: String?,
     language: AppLanguage,
     themePalette: AppThemePalette,
+    textZoomScale: Float,
     favoriteCount: Int,
     onSelectRoute: (String) -> Unit,
     onSelectLanguage: (AppLanguage) -> Unit,
-    onSelectThemePalette: (AppThemePalette) -> Unit
+    onSelectThemePalette: (AppThemePalette) -> Unit,
+    onSetTextZoomScale: (Float) -> Unit,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    onResetZoom: () -> Unit
 ) {
     ModalDrawerSheet(
         drawerContainerColor = MaterialTheme.colorScheme.surface,
@@ -416,6 +428,177 @@ fun ShifaDrawerContent(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Reading Text Size / Zoom Control
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.TextFields,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = localizedText(language, "Reading Text Zoom", "تحریر کا سائز (زوم)", "Text Size / Zoom"),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+                ReadingZoomBar(
+                    language = language,
+                    zoomScale = textZoomScale,
+                    onZoomOut = onZoomOut,
+                    onZoomIn = onZoomIn,
+                    onResetZoom = onResetZoom,
+                    compact = true
+                )
+                Slider(
+                    value = textZoomScale.coerceIn(0.85f, 1.80f),
+                    onValueChange = onSetTextZoomScale,
+                    valueRange = 0.85f..1.80f,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("drawer_zoom_slider")
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ReadingZoomBar(
+    language: AppLanguage,
+    zoomScale: Float,
+    onZoomOut: () -> Unit,
+    onZoomIn: () -> Unit,
+    onResetZoom: () -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
+) {
+    val pct = (zoomScale * 100f).roundToInt()
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = if (compact) 8.dp else 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            if (!compact) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.TextFields,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = localizedText(language, "Text Zoom", "زوم", "Text Zoom"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = if (compact) Modifier.fillMaxWidth() else Modifier
+            ) {
+                Surface(
+                    onClick = onZoomOut,
+                    enabled = zoomScale > 0.86f,
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("zoom_out_button")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ZoomOut,
+                            contentDescription = "Zoom out text",
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "A-",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Surface(
+                    onClick = onResetZoom,
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier
+                        .let { if (compact) it.weight(1f) else it }
+                        .minimumInteractiveComponentSize()
+                        .testTag("zoom_reset_button")
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "$pct%",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+
+                Surface(
+                    onClick = onZoomIn,
+                    enabled = zoomScale < 1.79f,
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("zoom_in_button")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ZoomIn,
+                            contentDescription = "Zoom in text",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "A+",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -545,6 +728,26 @@ fun RemedyListCard(
                                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                                 )
                             }
+                        } else if (remedy.effectiveSource == ClassicalSource.CHRONIC_DISEASES ||
+                            remedy.effectiveSource == ClassicalSource.BOERICKE_ALLEN
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f)
+                            ) {
+                                Text(
+                                    text = localizedText(
+                                        language,
+                                        remedy.effectiveSource.labelEn,
+                                        remedy.effectiveSource.labelUrduScript,
+                                        remedy.effectiveSource.labelUrdu
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                )
+                            }
                         }
                         Text(
                             text = localizedText(language, remedy.origin.labelEn, remedy.origin.labelUrduScript, remedy.origin.labelUrdu),
@@ -559,11 +762,12 @@ fun RemedyListCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (!isNastaliq) {
+                        val zoom = LocalReadingZoomScale.current
                         Text(
                             text = remedy.nameUrduScript,
                             fontFamily = NotoNastaliqUrduFamily,
-                            fontSize = 13.sp,
-                            lineHeight = 24.sp,
+                            fontSize = (13f * zoom).sp,
+                            lineHeight = (24f * zoom).sp,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }

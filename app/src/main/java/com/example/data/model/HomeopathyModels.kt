@@ -23,6 +23,14 @@ enum class MmpVolume(val label: String, val shortCode: String) {
     VOL_6("MMP Vol. VI", "Vol VI")
 }
 
+enum class ClassicalSource(val labelEn: String, val labelUrduScript: String, val labelUrdu: String) {
+    HAHNEMANN_MMP("Hahnemann MMP", "ہانیمن میٹیریا میڈیکا", "Hahnemann MMP"),
+    CHRONIC_DISEASES("Chronic Diseases", "امراضِ مزمنہ", "Chronic Diseases"),
+    BOERICKE_ALLEN("Boericke & Allen", "بوریک و ایلن", "Boericke & Allen"),
+    BIOCHEMIC("12 Tissue Salts", "ٹشو سالٹس", "Tissue Salts"),
+    ACUTE_KIT("Acute & First Aid", "فرسٹ ایڈ", "First Aid")
+}
+
 enum class BodySystem(
     val id: String,
     val titleEn: String,
@@ -137,10 +145,18 @@ data class HomeopathyRemedy(
     val isTissueSalt: Boolean = false,
     val tissueSaltNumber: String? = null,
     val mmpVolume: MmpVolume? = null,
+    val classicalSource: ClassicalSource? = null,
     val provingNoteEn: String? = null,
     val provingNoteUrdu: String? = null,
     val searchKeywords: List<String> = emptyList()
-)
+) {
+    val effectiveSource: ClassicalSource
+        get() = classicalSource ?: when {
+            mmpVolume != null -> ClassicalSource.HAHNEMANN_MMP
+            isTissueSalt -> ClassicalSource.BIOCHEMIC
+            else -> ClassicalSource.ACUTE_KIT
+        }
+}
 
 data class RemedyMatch(
     val remedyId: String,

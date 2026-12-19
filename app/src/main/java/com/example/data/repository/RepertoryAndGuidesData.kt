@@ -21,6 +21,9 @@ internal val repertoryEntries: List<AilmentRepertoryEntry> = listOf(
             RemedyMatch("nux_vomica", "Morning headache from late nights, work stress, or acidity", "Der raat jagne, stress ya tezabiyat se subah sir dard", "30C"),
             RemedyMatch("spigelia", "Left-sided neuralgic eye headache peaking at noon", "Bayin aankh par suraj ke sath barhne wala dard", "30C"),
             RemedyMatch("gelsemium", "Dull heavy pain at back of head relieved by urination", "Sir ke pichhle hisse mein bhari dard, peshab ke baad aaram", "30C"),
+            RemedyMatch("glonoinum", "Bursting throbbing headache from sunstroke or intense heat", "Tez dhoop ya loo lagne se sir phatne jaisa dharakta dard", "30C"),
+            RemedyMatch("sanguinaria", "Right-sided migraine rising from neck to right eye", "Gardan se uth kar dayein aankh par jamnay wala dard", "30C"),
+            RemedyMatch("iris_versicolor", "Periodic weekend migraine with blurry vision & acid vomiting", "Chhutti ke din dhundli nazar aur tezabi qai ke sath migraine", "30C"),
             RemedyMatch("ruta", "Frontal ache from screen glare and fine reading", "Screen ya parhai ki wajah se aankhon aur mathe mein dard", "30C")
         )
     ),
@@ -36,6 +39,7 @@ internal val repertoryEntries: List<AilmentRepertoryEntry> = listOf(
             RemedyMatch("ignatia", "Acute grief, lump in throat, sighing and sobbing", "Taza gham, gale mein guthli aur bar bar aah bharna", "200C"),
             RemedyMatch("aconite", "Sudden panic, fear, restlessness after fright", "Achanak dar ya hadse ke baad shadeed ghabrahat", "200C"),
             RemedyMatch("gelsemium", "Exam nerves, stage fright, trembling weakness", "Imtihan ya stage ka khauf aur kamzori", "30C"),
+            RemedyMatch("argentum_nitricum", "Anticipatory panic & diarrhea before exams or flights", "Imtihan ya safar se pehle ghabrahat aur fori dast", "30C"),
             RemedyMatch("staphisagria", "Ailments from suppressed anger or humiliation", "Gussa ya ranj dil mein dabane ke baad ki takleef", "30C")
         )
     ),
@@ -52,6 +56,7 @@ internal val repertoryEntries: List<AilmentRepertoryEntry> = listOf(
             RemedyMatch("belladonna", "High radiating heat, red face, cold hands and feet", "Garam sir, lal chehra aur haath paon thande", "30C"),
             RemedyMatch("china", "Periodic fever with drenching night sweats & weakness", "Waqfe se aane wala bukhar aur kamzori", "30C"),
             RemedyMatch("gelsemium", "Gradual flu with chills, heavy limbs, zero thirst", "Aahista barhne wala flu, jism bhari aur pyaas bilkul nahi", "30C"),
+            RemedyMatch("eupatorium_perf", "Severe bone-breaking ache in dengue or viral fever", "Dengue ya viral bukhar mein haddiyan tootnay jaisa dard", "30C"),
             RemedyMatch("ferrum_phos", "Mild early-stage fever with rosy cheeks and no clear keynote", "Halka shuruati bukhar jab koi khas alamat wazeh na ho", "6X")
         )
     ),
@@ -69,6 +74,8 @@ internal val repertoryEntries: List<AilmentRepertoryEntry> = listOf(
             RemedyMatch("euphrasia", "Burning hot tears with bland watery nasal drip", "Aankhon se jalane wale aansu aur sada nazla", "30C"),
             RemedyMatch("arsenicum", "Thin, hot, burning nasal drip with restlessness", "Patla aur naak ko chhilne wala garam pani", "30C"),
             RemedyMatch("pulsatilla", "Thick bland yellow-green mucus, blocked in warm room", "Garha peela zukam, garam kamre mein naak band", "30C"),
+            RemedyMatch("allium_cepa", "Acrid watery nasal drip burning upper lip, bland tears", "Naak se tez jalta pani aur ankhon se sada aansoo", "30C"),
+            RemedyMatch("kali_bichromicum", "Tough stringy sinus mucus & pain at root of nose", "Sinus mein taar ki tarah khinchne wala garha risha", "30C"),
             RemedyMatch("kali_mur", "Blocked ears and thick white sinus congestion", "Kaan band hona aur safed garha balgham", "6X")
         )
     ),
@@ -103,6 +110,7 @@ internal val repertoryEntries: List<AilmentRepertoryEntry> = listOf(
             RemedyMatch("china", "Entire belly bloated with gas; belching gives no relief", "Poora pait gas se phoola aur kamzori", "30C"),
             RemedyMatch("nat_phos", "Sour belching, acid reflux, yellow tongue base", "Khatte dakar aur seene ki jalan", "6X"),
             RemedyMatch("pulsatilla", "Heavy stomach after ice cream, butter, or pastries", "Malai, chiknai ya ice cream se badhazmi", "30C"),
+            RemedyMatch("lycopodium", "Bloating after small meals, worse 4–8 PM, craves sweets", "Thora khate hi gas, shaam 4–8 baje izafa", "30C"),
             RemedyMatch("bryonia", "Hard dry stools with dry lips and big thirst", "Sakht khushk qabz aur thande pani ki pyaas", "30C")
         )
     ),
@@ -134,6 +142,7 @@ internal val repertoryEntries: List<AilmentRepertoryEntry> = listOf(
             RemedyMatch("arnica", "Blunt trauma, muscle soreness, bruises and falls", "Girne ya lagne ki chot, neel aur pathon ka dard", "30C / 200C"),
             RemedyMatch("rhus_tox", "Joint stiffness worst on first move, better continued motion", "Subah uthte waqt jakdan jo chalne phirne se khule", "30C"),
             RemedyMatch("ruta", "Wrist/ankle ligament sprains and tendonitis", "Kalai ya takhne ke patthon ki moch aur khichao", "30C"),
+            RemedyMatch("symphytum", "Accelerates fracture healing & eyeball blunt trauma", "Tooti haddi jorne aur aankh ki chot ke liye", "30C"),
             RemedyMatch("hypericum", "Crushed fingers, tailbone falls, shooting nerve pain", "Ungli dabna ya reedh ki haddi ka nerve pain", "30C / 200C")
         )
     ),
@@ -183,6 +192,7 @@ internal val repertoryEntries: List<AilmentRepertoryEntry> = listOf(
             RemedyMatch("phosphoricum_acidum", "Deep mental exhaustion and apathy from long grief or study", "Parhai ya purane gham ke baad zehni thakan", "30C"),
             RemedyMatch("nux_vomica", "Waking at 3–4 AM thinking about work and deadlines", "Subah 3–4 baje aankh khulna aur kaam ki fikar", "30C"),
             RemedyMatch("cocculus", "Exhaustion & dizziness from losing sleep while caregiving", "Kam neend aur safar se thakan", "30C"),
+            RemedyMatch("passiflora", "Gentle calming sleep tonic for overactive tired minds", "Dimaghi thakan aur be-khwabi mein pur-sukoon neend", "Q"),
             RemedyMatch("stramonium", "Night terrors in children needing light and company", "Andhere se dar aur raat ko darawne khwab", "30C")
         )
     )

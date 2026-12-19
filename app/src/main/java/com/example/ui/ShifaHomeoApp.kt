@@ -133,7 +133,8 @@ fun ShifaHomeoApp(
 
     ShifaHomeoTheme(
         palette = uiState.themePalette,
-        useUrduNastaliq = isNastaliq
+        useUrduNastaliq = isNastaliq,
+        textZoomScale = uiState.textZoomScale
     ) {
         CompositionLocalProvider(
             LocalLayoutDirection provides if (isNastaliq) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -146,10 +147,15 @@ fun ShifaHomeoApp(
                         currentRoute = currentRoute,
                         language = lang,
                         themePalette = uiState.themePalette,
+                        textZoomScale = uiState.textZoomScale,
                         favoriteCount = uiState.favoriteIds.size,
                         onSelectRoute = { route -> navigateTopLevel(route) },
                         onSelectLanguage = { viewModel.setLanguage(it) },
-                        onSelectThemePalette = { viewModel.setThemePalette(it) }
+                        onSelectThemePalette = { viewModel.setThemePalette(it) },
+                        onSetTextZoomScale = { viewModel.setTextZoomScale(it) },
+                        onZoomIn = { viewModel.zoomInText() },
+                        onZoomOut = { viewModel.zoomOutText() },
+                        onResetZoom = { viewModel.resetTextZoom() }
                     )
                 }
             ) {
@@ -330,6 +336,7 @@ fun ShifaHomeoApp(
                                         uiState = uiState,
                                         onSearchChange = { viewModel.updateSearchQuery(it) },
                                         onSelectOrigin = { viewModel.selectOrigin(it) },
+                                        onSelectSource = { viewModel.selectSource(it) },
                                         onToggleMmpOnly = { viewModel.setMmpOnly(it) },
                                         onToggleFavorite = { viewModel.toggleFavorite(it) },
                                         onOpenRemedy = { id ->
@@ -387,9 +394,14 @@ fun ShifaHomeoApp(
                                     RemedyDetailScreen(
                                         remedyId = remedyId,
                                         language = lang,
+                                        textZoomScale = uiState.textZoomScale,
                                         isFavorite = remedyId in uiState.favoriteIds,
                                         onBack = { navController.popBackStack() },
                                         onToggleLanguage = { viewModel.cycleLanguage() },
+                                        onZoomIn = { viewModel.zoomInText() },
+                                        onZoomOut = { viewModel.zoomOutText() },
+                                        onResetZoom = { viewModel.resetTextZoom() },
+                                        onSetZoomScale = { viewModel.setTextZoomScale(it) },
                                         onToggleFavorite = { viewModel.toggleFavorite(remedyId) },
                                         onRecordViewed = { viewModel.recordRemedyViewed(it) },
                                         onOpenRelatedRemedy = { relatedId ->

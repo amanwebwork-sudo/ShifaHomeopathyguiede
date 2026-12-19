@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.model.AilmentRepertoryEntry
 import com.example.data.model.AppLanguage
 import com.example.data.model.BodySystem
+import com.example.data.model.ClassicalSource
 import com.example.data.model.FirstAidScenario
 import com.example.data.model.HomeopathyRemedy
 import com.example.data.model.MmpVolume
@@ -30,8 +31,10 @@ enum class RemedySortOrder(val labelEn: String, val labelUrdu: String, val label
 data class HomeoUiState(
     val language: AppLanguage = AppLanguage.ENGLISH,
     val themePalette: AppThemePalette = AppThemePalette.EMERALD,
+    val textZoomScale: Float = 1.0f,
     val searchQuery: String = "",
     val selectedOrigin: RemedyOrigin? = null,
+    val selectedSource: ClassicalSource? = null,
     val selectedSystem: BodySystem? = null,
     val selectedMmpVolume: MmpVolume? = null,
     val mmpOnlyFilter: Boolean = false,
@@ -52,9 +55,16 @@ data class HomeoUiState(
         get() = recentIds.mapNotNull { HomeopathyRepository.getRemedyById(it) }
 }
 
+private data class PrefsDisplayState(
+    val language: AppLanguage,
+    val palette: AppThemePalette,
+    val textZoomScale: Float
+)
+
 private data class FilterState(
     val query: String,
     val origin: RemedyOrigin?,
+    val source: ClassicalSource?,
     val system: BodySystem?,
     val mmpVolume: MmpVolume?,
     val mmpOnly: Boolean,
@@ -66,36 +76,47 @@ class HomeoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val searchQuery = MutableStateFlow("")
     private val selectedOrigin = MutableStateFlow<RemedyOrigin?>(null)
+    private val selectedSource = MutableStateFlow<ClassicalSource?>(null)
     private val selectedSystem = MutableStateFlow<BodySystem?>(null)
     private val selectedMmpVolume = MutableStateFlow<MmpVolume?>(null)
     private val mmpOnlyFilter = MutableStateFlow(false)
     private val sortOrder = MutableStateFlow(RemedySortOrder.ALPHABETICAL)
 
+    private val displayPrefsFlow = combine(
+        prefsRepo.language,
+        prefsRepo.themePalette,
+        prefsRepo.textZoomScale
+    ) { language, palette, zoom ->
+        PrefsDisplayState(language, palette, zoom)
+    }
+
     private val filterFlow = combine(
         searchQuery,
         selectedOrigin,
+        selectedSource,
         selectedSystem,
-        selectedMmpVolume,
-        mmpOnlyFilter
-    ) { query, origin, system, mmpVol, mmpOnly ->
-        FilterState(query, origin, system, mmpVol, mmpOnly, RemedySortOrder.ALPHABETICAL)
+        selectedMmpVolume
+    ) { query, origin, source, system, mmpVol ->
+        FilterState(query, origin, source, system, mmpVol, false, RemedySortOrder.ALPHABETICAL)
+    }.combine(mmpOnlyFilter) { partial, mmpOnly ->
+        partial.copy(mmpOnly = mmpOnly)
     }.combine(sortOrder) { partial, sort ->
         partial.copy(sort = sort)
     }
 
     val uiState: StateFlow<HomeoUiState> = combine(
-        prefsRepo.language,
-        prefsRepo.themePalette,
+        displayPrefsFlow,
         prefsRepo.favoriteIds,
         prefsRepo.recentIds,
         filterFlow
-    ) { language, palette, favorites, recents, filter ->
+    ) { displayPrefs, favorites, recents, filter ->
         val baseRemedies = HomeopathyRepository.searchRemedies(
             query = filter.query,
             originFilter = filter.origin,
             systemFilter = filter.system,
             mmpOnly = filter.mmpOnly,
-            mmpVolumeFilter = filter.mmpVolume
+            mmpVolumeFilter = filter.mmpVolume,
+            sourceFilter = filter.source
         )
         val sortedRemedies = when (filter.sort) {
             RemedySortOrder.ALPHABETICAL -> baseRemedies.sortedBy { it.name }
@@ -117,10 +138,12 @@ class HomeoViewModel(application: Application) : AndroidViewModel(application) {
         )
 
         HomeoUiState(
-            language = language,
-            themePalette = palette,
+            language = displayPrefs.language,
+            themePalette = displayPrefs.palette,
+            textZoomScale = displayPrefs.textZoomScale,
             searchQuery = filter.query,
             selectedOrigin = filter.origin,
+            selectedSource = filter.source,
             selectedSystem = filter.system,
             selectedMmpVolume = filter.mmpVolume,
             mmpOnlyFilter = filter.mmpOnly,
@@ -145,6 +168,13 @@ class HomeoViewModel(application: Application) : AndroidViewModel(application) {
         selectedOrigin.value = origin
     }
 
+    fun selectSource(source: ClassicalSource?) {
+        selectedSource.value = source
+        if (source == ClassicalSource.HAHNEMANN_MMP) {
+            mmpOnlyFilter.value = false
+        }
+    }
+
     fun selectSystem(system: BodySystem?) {
         selectedSystem.value = system
     }
@@ -155,6 +185,9 @@ class HomeoViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setMmpOnly(only: Boolean) {
         mmpOnlyFilter.value = only
+        if (only) {
+            selectedSource.value = null
+        }
     }
 
     fun setSortOrder(order: RemedySortOrder) {
@@ -180,6 +213,24 @@ class HomeoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             prefsRepo.setThemePalette(palette)
         }
+    }
+
+    fun setTextZoomScale(scale: Float) {
+        viewModelScope.launch {
+            prefsRepo.setTextZoomScale(scale.coerceIn(0.85f, 1.80f))
+        }
+    }
+
+    fun zoomInText() {
+        setTextZoomScale((uiState.value.textZoomScale + 0.15f).coerceAtMost(1.80f))
+    }
+
+    fun zoomOutText() {
+        setTextZoomScale((uiState.value.textZoomScale - 0.15f).coerceAtLeast(0.85f))
+    }
+
+    fun resetTextZoom() {
+        setTextZoomScale(1.0f)
     }
 
     fun toggleFavorite(remedyId: String) {

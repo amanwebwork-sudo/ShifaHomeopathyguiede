@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.data.model.ClassicalSource
 import com.example.data.model.RemedyOrigin
 import com.example.ui.HomeoUiState
 import com.example.ui.components.ApothecarySearchBar
@@ -36,6 +37,7 @@ fun MateriaMedicaScreen(
     uiState: HomeoUiState,
     onSearchChange: (String) -> Unit,
     onSelectOrigin: (RemedyOrigin?) -> Unit,
+    onSelectSource: (ClassicalSource?) -> Unit,
     onToggleMmpOnly: (Boolean) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOpenRemedy: (String) -> Unit,
@@ -59,13 +61,13 @@ fun MateriaMedicaScreen(
                         onQueryChange = onSearchChange,
                         placeholder = localizedText(
                             lang,
-                            "Search by remedy, Latin name, or symptom…",
-                            "دوا، لاطینی نام یا علامت تلاش کریں…",
-                            "Naam, alamat ya Roman Urdu se talash karein…"
+                            "Search 162 classical remedies or symptoms…",
+                            "162 کلاسیکل ادویات یا علامت تلاش کریں…",
+                            "162 dawaiyan ya alamat talash karein…"
                         )
                     )
 
-                    // Origin + Hahnemann MMP Filter Menu Chips
+                    // Classical Book / Source Filter Chips
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -73,20 +75,37 @@ fun MateriaMedicaScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         FilterChip(
-                            selected = uiState.selectedOrigin == null && !uiState.mmpOnlyFilter,
+                            selected = uiState.selectedSource == null && uiState.selectedOrigin == null && !uiState.mmpOnlyFilter,
                             onClick = {
+                                onSelectSource(null)
                                 onSelectOrigin(null)
                                 onToggleMmpOnly(false)
                             },
-                            label = { Text(localizedText(lang, "All Sources", "تمام ذرائع", "Tamam (All)")) },
-                            modifier = Modifier.testTag("filter_origin_all")
+                            label = { Text(localizedText(lang, "All Books", "تمام کتب", "Tamam Kutub")) },
+                            modifier = Modifier.testTag("filter_source_all")
                         )
-                        FilterChip(
-                            selected = uiState.mmpOnlyFilter,
-                            onClick = { onToggleMmpOnly(!uiState.mmpOnlyFilter) },
-                            label = { Text(localizedText(lang, "Hahnemann MMP", "ہانیمن کتاب", "Hahnemann MMP")) },
-                            modifier = Modifier.testTag("filter_mmp_only")
-                        )
+                        ClassicalSource.entries.forEach { src ->
+                            FilterChip(
+                                selected = uiState.selectedSource == src || (src == ClassicalSource.HAHNEMANN_MMP && uiState.mmpOnlyFilter),
+                                onClick = {
+                                    onToggleMmpOnly(false)
+                                    onSelectSource(if (uiState.selectedSource == src) null else src)
+                                },
+                                label = {
+                                    Text(localizedText(lang, src.labelEn, src.labelUrduScript, src.labelUrdu))
+                                },
+                                modifier = Modifier.testTag("filter_source_${src.name.lowercase()}")
+                            )
+                        }
+                    }
+
+                    // Origin Filter Menu Chips
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         RemedyOrigin.entries.forEach { origin ->
                             FilterChip(
                                 selected = uiState.selectedOrigin == origin,

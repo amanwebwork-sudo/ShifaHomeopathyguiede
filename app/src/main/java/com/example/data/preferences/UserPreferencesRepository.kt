@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -21,6 +22,7 @@ class UserPreferencesRepository(private val context: Context) {
         val RECENT_IDS = stringPreferencesKey("recent_remedy_ids")
         val LANGUAGE = stringPreferencesKey("app_language")
         val THEME_PALETTE = stringPreferencesKey("app_theme_palette")
+        val TEXT_ZOOM_SCALE = floatPreferencesKey("text_zoom_scale")
     }
 
     val favoriteIds: Flow<Set<String>> = context.dataStore.data.map { prefs ->
@@ -44,6 +46,10 @@ class UserPreferencesRepository(private val context: Context) {
         runCatching {
             AppThemePalette.valueOf(prefs[Keys.THEME_PALETTE] ?: AppThemePalette.EMERALD.name)
         }.getOrDefault(AppThemePalette.EMERALD)
+    }
+
+    val textZoomScale: Flow<Float> = context.dataStore.data.map { prefs ->
+        (prefs[Keys.TEXT_ZOOM_SCALE] ?: 1.0f).coerceIn(0.85f, 1.80f)
     }
 
     suspend fun toggleFavorite(remedyId: String) {
@@ -76,6 +82,12 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setThemePalette(palette: AppThemePalette) {
         context.dataStore.edit { prefs ->
             prefs[Keys.THEME_PALETTE] = palette.name
+        }
+    }
+
+    suspend fun setTextZoomScale(scale: Float) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.TEXT_ZOOM_SCALE] = scale.coerceIn(0.85f, 1.80f)
         }
     }
 }

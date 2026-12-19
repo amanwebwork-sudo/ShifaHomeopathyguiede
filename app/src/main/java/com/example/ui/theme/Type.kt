@@ -195,3 +195,30 @@ val UrduTypography = Typography(
         lineHeight = 18.sp
     )
 )
+
+private fun TextStyle.scaleBy(factor: Float): TextStyle = copy(
+    fontSize = (fontSize.value * factor).sp,
+    lineHeight = (lineHeight.value * factor).sp
+)
+
+fun scaledTypography(useUrduNastaliq: Boolean, zoomScale: Float): Typography {
+    val base = if (useUrduNastaliq) UrduTypography else Typography
+    val clamped = zoomScale.coerceIn(0.85f, 1.80f)
+    if (clamped == 1.0f) return base
+    val compactFactor = clamped.coerceIn(0.90f, 1.15f)
+    return base.copy(
+        displayLarge = base.displayLarge.scaleBy(clamped),
+        headlineLarge = base.headlineLarge.scaleBy(clamped),
+        headlineMedium = base.headlineMedium.scaleBy(clamped),
+        headlineSmall = base.headlineSmall.scaleBy(clamped),
+        titleLarge = base.titleLarge.scaleBy(clamped),
+        titleMedium = base.titleMedium.scaleBy(clamped),
+        titleSmall = base.titleSmall.scaleBy(clamped),
+        bodyLarge = base.bodyLarge.scaleBy(clamped),
+        bodyMedium = base.bodyMedium.scaleBy(clamped),
+        bodySmall = base.bodySmall.scaleBy(clamped),
+        labelLarge = base.labelLarge.scaleBy(clamped.coerceAtMost(1.35f)),
+        labelMedium = base.labelMedium.scaleBy(clamped.coerceAtMost(1.30f)),
+        labelSmall = base.labelSmall.scaleBy(compactFactor)
+    )
+}

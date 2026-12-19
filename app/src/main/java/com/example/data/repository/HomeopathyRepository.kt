@@ -2,6 +2,7 @@ package com.example.data.repository
 
 import com.example.data.model.AilmentRepertoryEntry
 import com.example.data.model.BodySystem
+import com.example.data.model.ClassicalSource
 import com.example.data.model.FirstAidScenario
 import com.example.data.model.HomeopathyRemedy
 import com.example.data.model.MmpVolume
@@ -13,11 +14,19 @@ object HomeopathyRepository {
         polychrestRemedies +
             mmpVol1To3Remedies +
             mmpVol4To6Remedies +
+            chronicDiseasesRemedies +
+            boerickeAllenRemedies +
             additionalAndTissueSaltRemedies
         ).sortedBy { it.name }
 
     val materiaMedicaPuraRemedies: List<HomeopathyRemedy> =
         allRemedies.filter { it.mmpVolume != null }
+
+    val chronicDiseasesList: List<HomeopathyRemedy> =
+        allRemedies.filter { it.effectiveSource == ClassicalSource.CHRONIC_DISEASES }
+
+    val boerickeAllenList: List<HomeopathyRemedy> =
+        allRemedies.filter { it.effectiveSource == ClassicalSource.BOERICKE_ALLEN }
 
     val repertory: List<AilmentRepertoryEntry> = repertoryEntries
 
@@ -38,7 +47,8 @@ object HomeopathyRepository {
         originFilter: RemedyOrigin? = null,
         systemFilter: BodySystem? = null,
         mmpOnly: Boolean = false,
-        mmpVolumeFilter: MmpVolume? = null
+        mmpVolumeFilter: MmpVolume? = null,
+        sourceFilter: ClassicalSource? = null
     ): List<HomeopathyRemedy> {
         val q = query.trim().lowercase()
         return allRemedies.filter { remedy ->
@@ -46,6 +56,7 @@ object HomeopathyRepository {
             val matchesSystem = systemFilter == null || systemFilter in remedy.systems
             val matchesMmp = !mmpOnly || remedy.mmpVolume != null
             val matchesVol = mmpVolumeFilter == null || remedy.mmpVolume == mmpVolumeFilter
+            val matchesSource = sourceFilter == null || remedy.effectiveSource == sourceFilter
             val matchesQuery = if (q.isEmpty()) {
                 true
             } else {
@@ -61,7 +72,7 @@ object HomeopathyRepository {
                     remedy.primarySymptomsUrdu.any { it.lowercase().contains(q) } ||
                     remedy.searchKeywords.any { it.lowercase().contains(q) }
             }
-            matchesOrigin && matchesSystem && matchesMmp && matchesVol && matchesQuery
+            matchesOrigin && matchesSystem && matchesMmp && matchesVol && matchesSource && matchesQuery
         }
     }
 

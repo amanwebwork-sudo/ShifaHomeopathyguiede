@@ -6,8 +6,12 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+
+val LocalReadingZoomScale = compositionLocalOf { 1.0f }
 
 private val EmeraldLightColorScheme = lightColorScheme(
     primary = EmeraldDeep,
@@ -119,6 +123,7 @@ val ShifaShapes = Shapes(
 fun ShifaHomeoTheme(
     palette: AppThemePalette = AppThemePalette.EMERALD,
     useUrduNastaliq: Boolean = false,
+    textZoomScale: Float = 1.0f,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when (palette) {
@@ -128,10 +133,12 @@ fun ShifaHomeoTheme(
         AppThemePalette.NIGHT -> NightDarkColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = if (useUrduNastaliq) UrduTypography else Typography,
-        shapes = ShifaShapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalReadingZoomScale provides textZoomScale.coerceIn(0.85f, 1.80f)) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = scaledTypography(useUrduNastaliq, textZoomScale),
+            shapes = ShifaShapes,
+            content = content
+        )
+    }
 }

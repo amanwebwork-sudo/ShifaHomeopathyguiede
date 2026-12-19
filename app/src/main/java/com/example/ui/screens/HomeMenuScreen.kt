@@ -67,6 +67,7 @@ import com.example.ui.components.ApothecarySearchBar
 import com.example.ui.components.BotanicalDividerOrnament
 import com.example.ui.components.localizedText
 import com.example.ui.navigation.Routes
+import com.example.ui.theme.LocalReadingZoomScale
 import com.example.ui.theme.NotoNastaliqUrduFamily
 
 private data class QuickMenuCardData(
@@ -237,9 +238,9 @@ fun HomeMenuScreen(
                             Text(
                                 text = localizedText(
                                     lang,
-                                    "Hahnemann Materia Medica Pura • 84 Remedies",
-                                    "ہانیمن میٹیریا میڈیکا پیورا • 84 ادویات",
-                                    "Hahnemann Materia Medica Pura • 84 Dawaiyan"
+                                    "MMP, Chronic Diseases & Boericke • ${HomeopathyRepository.allRemedies.size} Remedies",
+                                    "ہانیمن، امراضِ مزمنہ و بوریک • ${HomeopathyRepository.allRemedies.size} ادویات",
+                                    "Hahnemann, Chronic & Boericke • ${HomeopathyRepository.allRemedies.size} Dawaiyan"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFF3F8F5),
@@ -258,11 +259,12 @@ fun HomeMenuScreen(
                             color = Color.White
                         )
                         if (lang != AppLanguage.URDU_NASTALIQ) {
+                            val zoom = LocalReadingZoomScale.current
                             Text(
-                                text = "شفا ہومیوپیتھی گائیڈ — ڈاکٹر ہانیمن کی مکمل کتاب",
+                                text = "شفا ہومیوپیتھی گائیڈ — مکمل کلاسیکل میٹیریا میڈیکا",
                                 fontFamily = NotoNastaliqUrduFamily,
-                                fontSize = 13.sp,
-                                lineHeight = 24.sp,
+                                fontSize = (13f * zoom.coerceAtMost(1.35f)).sp,
+                                lineHeight = (24f * zoom.coerceAtMost(1.35f)).sp,
                                 color = Color(0xFFE5F0EB)
                             )
                         }
@@ -667,11 +669,12 @@ private fun FeaturedRemedyCompactCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            val zoom = LocalReadingZoomScale.current
             Text(
                 text = if (isNastaliq) remedy.name else remedy.nameUrduScript,
                 fontFamily = if (!isNastaliq) NotoNastaliqUrduFamily else MaterialTheme.typography.labelSmall.fontFamily,
-                fontSize = 12.sp,
-                lineHeight = 22.sp,
+                fontSize = (12f * zoom.coerceAtMost(1.4f)).sp,
+                lineHeight = (22f * zoom.coerceAtMost(1.4f)).sp,
                 color = MaterialTheme.colorScheme.secondary
             )
             Spacer(modifier = Modifier.height(6.dp))

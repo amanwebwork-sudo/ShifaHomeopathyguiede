@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import com.example.data.model.BodySystem
+import com.example.data.model.ClassicalSource
 import com.example.data.model.HomeopathyRemedy
 import com.example.data.model.MmpVolume
 import com.example.data.model.RemedyOrigin
@@ -64,7 +65,73 @@ internal fun mmpRemedy(
     complementaryIds = complementaryIds,
     antidoteIds = antidoteIds,
     mmpVolume = volume,
+    classicalSource = ClassicalSource.HAHNEMANN_MMP,
     provingNoteEn = provingNoteEn,
     provingNoteUrdu = provingNoteUrdu,
     searchKeywords = keywords + listOf(volume.shortCode.lowercase(), "hahnemann", "pura", nameUrduScript)
+)
+
+internal fun classicalRemedy(
+    id: String,
+    name: String,
+    nameUrduScript: String,
+    latinName: String,
+    commonName: String,
+    romanUrduSummary: String,
+    origin: RemedyOrigin,
+    source: ClassicalSource,
+    systems: List<BodySystem>,
+    keynoteEn: String,
+    keynoteUrdu: String,
+    keynoteUrduScript: String,
+    symptomsEn: List<String>,
+    symptomsUrdu: List<String>,
+    mentalEn: String,
+    mentalUrdu: String,
+    betterEn: List<String>,
+    betterUrdu: List<String>,
+    worseEn: List<String>,
+    worseUrdu: List<String>,
+    potency: String = "30C",
+    dosageAdultEn: String = "30C: 3–4 globules 2 times daily; 200C once weekly for constitutional support under guidance.",
+    dosageAdultUrdu: String = "30C: 3–4 goliyan din mein 2 bar; 200C hafte mein aik bar tabeeb ke mashware se.",
+    dosageChildEn: String = "30C: 2 globules dissolved in 1 tsp clean water, 1–2 times daily.",
+    dosageChildUrdu: String = "30C: 2 goliyan 1 chammach pani mein ghol kar din mein 1–2 bar.",
+    complementaryIds: List<String> = emptyList(),
+    antidoteIds: List<String> = emptyList(),
+    provingNoteEn: String,
+    provingNoteUrdu: String,
+    keywords: List<String> = emptyList()
+): HomeopathyRemedy = HomeopathyRemedy(
+    id = id,
+    name = name,
+    nameUrduScript = nameUrduScript,
+    latinName = latinName,
+    commonName = commonName,
+    romanUrduSummary = romanUrduSummary,
+    origin = origin,
+    systems = systems,
+    keynoteEn = keynoteEn,
+    keynoteUrdu = keynoteUrdu,
+    keynoteUrduScript = keynoteUrduScript,
+    primarySymptomsEn = symptomsEn,
+    primarySymptomsUrdu = symptomsUrdu,
+    mentalEmotionalEn = mentalEn,
+    mentalEmotionalUrdu = mentalUrdu,
+    betterByEn = betterEn,
+    betterByUrdu = betterUrdu,
+    worseByEn = worseEn,
+    worseByUrdu = worseUrdu,
+    recommendedPotency = potency,
+    dosageAdultEn = dosageAdultEn,
+    dosageAdultUrdu = dosageAdultUrdu,
+    dosageChildEn = dosageChildEn,
+    dosageChildUrdu = dosageChildUrdu,
+    complementaryIds = complementaryIds,
+    antidoteIds = antidoteIds,
+    mmpVolume = null,
+    classicalSource = source,
+    provingNoteEn = provingNoteEn,
+    provingNoteUrdu = provingNoteUrdu,
+    searchKeywords = keywords + listOf(source.labelEn.lowercase(), nameUrduScript)
 )

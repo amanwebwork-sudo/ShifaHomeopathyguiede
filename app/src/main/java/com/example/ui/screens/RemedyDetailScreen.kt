@@ -4,6 +4,9 @@ import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -76,6 +80,7 @@ import com.example.data.repository.HomeopathyRepository
 import com.example.ui.ads.AdMobBannerBar
 import com.example.ui.ads.AdMobManager
 import com.example.ui.components.BotanicalEmptyState
+import com.example.ui.components.ReadingZoomBar
 import com.example.ui.components.localizedText
 import com.example.ui.theme.BetterGreen
 import com.example.ui.theme.BetterGreenBg
@@ -88,9 +93,14 @@ import com.example.ui.theme.WorseCoralBg
 fun RemedyDetailScreen(
     remedyId: String,
     language: AppLanguage,
+    textZoomScale: Float,
     isFavorite: Boolean,
     onBack: () -> Unit,
     onToggleLanguage: () -> Unit,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    onResetZoom: () -> Unit,
+    onSetZoomScale: (Float) -> Unit,
     onToggleFavorite: () -> Unit,
     onRecordViewed: (String) -> Unit,
     onOpenRelatedRemedy: (String) -> Unit
@@ -220,6 +230,22 @@ fun RemedyDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .pointerInput(textZoomScale) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        do {
+                            val event = awaitPointerEvent()
+                            val pressed = event.changes.filter { it.pressed }
+                            if (pressed.size >= 2) {
+                                val zoomChange = event.calculateZoom()
+                                if (zoomChange != 1f) {
+                                    onSetZoomScale((textZoomScale * zoomChange).coerceIn(0.85f, 1.80f))
+                                    event.changes.forEach { it.consume() }
+                                }
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                }
         ) {
             LazyColumn(
                 modifier = Modifier
@@ -285,6 +311,23 @@ fun RemedyDetailScreen(
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                         )
                                     }
+                                } else {
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = Color(0x44FFFFFF)
+                                    ) {
+                                        Text(
+                                            text = localizedText(
+                                                language,
+                                                remedy.effectiveSource.labelEn,
+                                                remedy.effectiveSource.labelUrduScript,
+                                                remedy.effectiveSource.labelUrdu
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        )
+                                    }
                                 }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
@@ -296,8 +339,8 @@ fun RemedyDetailScreen(
                             Text(
                                 text = remedy.nameUrduScript,
                                 fontFamily = NotoNastaliqUrduFamily,
-                                fontSize = 15.sp,
-                                lineHeight = 28.sp,
+                                fontSize = (15f * textZoomScale.coerceAtMost(1.45f)).sp,
+                                lineHeight = (28f * textZoomScale.coerceAtMost(1.45f)).sp,
                                 color = Color(0xFFF3EFE6)
                             )
                             Text(
@@ -308,6 +351,17 @@ fun RemedyDetailScreen(
                             )
                         }
                     }
+                }
+
+                // Reading Text Zoom Bar (A- / % / A+ plus 2-finger pinch supported)
+                item {
+                    ReadingZoomBar(
+                        language = language,
+                        zoomScale = textZoomScale,
+                        onZoomOut = onZoomOut,
+                        onZoomIn = onZoomIn,
+                        onResetZoom = onResetZoom
+                    )
                 }
 
                 // Section Filter Menu Chips inside Detail

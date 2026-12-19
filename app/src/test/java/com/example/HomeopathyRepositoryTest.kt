@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.data.model.BodySystem
+import com.example.data.model.ClassicalSource
 import com.example.data.model.MmpVolume
 import com.example.data.model.RemedyOrigin
 import com.example.data.repository.HomeopathyRepository
@@ -12,9 +13,14 @@ import org.junit.Test
 class HomeopathyRepositoryTest {
 
     @Test
-    fun catalogHas84Remedies67HahnemannMmpAnd12TissueSalts() {
-        assertEquals(84, HomeopathyRepository.allRemedies.size)
+    fun catalogHas162UniqueRemediesAcrossAllClassicalSources() {
+        val all = HomeopathyRepository.allRemedies
+        assertEquals(162, all.size)
+        assertEquals(all.size, all.map { it.id }.distinct().size)
+
         assertEquals(67, HomeopathyRepository.materiaMedicaPuraRemedies.size)
+        assertEquals(30, HomeopathyRepository.chronicDiseasesList.size)
+        assertEquals(48, HomeopathyRepository.boerickeAllenList.size)
         assertEquals(12, HomeopathyRepository.tissueSalts.size)
 
         val volumesCovered = HomeopathyRepository.materiaMedicaPuraRemedies
@@ -46,6 +52,23 @@ class HomeopathyRepositoryTest {
         )
         assertTrue(vol4.isNotEmpty())
         assertTrue(vol4.all { it.mmpVolume == MmpVolume.VOL_4 })
+    }
+
+    @Test
+    fun classicalSourceFilterReturnsEachCollection() {
+        val chronic = HomeopathyRepository.searchRemedies(
+            query = "",
+            sourceFilter = ClassicalSource.CHRONIC_DISEASES
+        )
+        assertEquals(30, chronic.size)
+        assertTrue(chronic.all { it.effectiveSource == ClassicalSource.CHRONIC_DISEASES })
+
+        val boericke = HomeopathyRepository.searchRemedies(
+            query = "",
+            sourceFilter = ClassicalSource.BOERICKE_ALLEN
+        )
+        assertEquals(48, boericke.size)
+        assertTrue(boericke.all { it.effectiveSource == ClassicalSource.BOERICKE_ALLEN })
     }
 
     @Test
